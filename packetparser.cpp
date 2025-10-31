@@ -57,25 +57,25 @@ void PacketParser::parseAllPackets() {
         // 2. 解析以太网层（MAC地址）
         ether_header *eth = (ether_header *)packet;
         info.srcMac = QString("%1:%2:%3:%4:%5:%6")
-            .arg((uchar)eth->h_source[0], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_source[1], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_source[2], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_source[3], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_source[4], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_source[5], 2, 16, QChar('0')).toUpper();
+                .arg((uchar)eth->h_source[0], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_source[1], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_source[2], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_source[3], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_source[4], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_source[5], 2, 16, QChar('0')).toUpper();
 
         info.dstMac = QString("%1:%2:%3:%4:%5:%6")
-            .arg((uchar)eth->h_dest[0], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_dest[1], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_dest[2], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_dest[3], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_dest[4], 2, 16, QChar('0'))
-            .arg((uchar)eth->h_dest[5], 2, 16, QChar('0')).toUpper();
+                .arg((uchar)eth->h_dest[0], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_dest[1], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_dest[2], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_dest[3], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_dest[4], 2, 16, QChar('0'))
+                .arg((uchar)eth->h_dest[5], 2, 16, QChar('0')).toUpper();
 
         info.length = header->len;
         info.detail = QString("以太网层: 源MAC=%1, 目的MAC=%2, 类型=0x%3\n")
-            .arg(info.srcMac).arg(info.dstMac)
-            .arg(ntohs(eth->h_proto), 4, 16, QChar('0')).toUpper();
+                .arg(info.srcMac).arg(info.dstMac)
+                .arg(ntohs(eth->h_proto), 4, 16, QChar('0')).toUpper();
 
         // 3. 解析网络层（IP协议）
         if (ntohs(eth->h_proto) == ETH_P_IP) {  // 确认是IP协议
@@ -95,9 +95,9 @@ void PacketParser::parseAllPackets() {
 
                 int ipHeaderLen = (ip->version_ihl & 0x0F) * 4;  // IP头部长度
                 info.detail += QString("IP层: 源IP=%1, 目的IP=%2, 协议=%3, TTL=%4, 长度=%5\n")
-                    .arg(info.srcIp).arg(info.dstIp)
-                    .arg((int)ip->protocol).arg((int)ip->ttl)
-                    .arg(ntohs(ip->total_len));
+                        .arg(info.srcIp).arg(info.dstIp)
+                        .arg((int)ip->protocol).arg((int)ip->ttl)
+                        .arg(ntohs(ip->total_len));
 
                 // 4. 解析传输层（TCP/UDP）
                 u_char *transportStart = ipStart + ipHeaderLen;
@@ -111,26 +111,26 @@ void PacketParser::parseAllPackets() {
                     if (tcp->flags & TH_ACK) flags += "ACK ";
 
                     info.info = QString("源端口: %1, 目的端口: %2, 标志: %3")
-                        .arg(ntohs(tcp->src_port))
-                        .arg(ntohs(tcp->dest_port))
-                        .arg(flags.trimmed());
+                            .arg(ntohs(tcp->src_port))
+                            .arg(ntohs(tcp->dest_port))
+                            .arg(flags.trimmed());
 
                     info.detail += QString("TCP层: 源端口=%1, 目的端口=%2, 序列号=%3, 确认号=%4\n")
-                        .arg(ntohs(tcp->src_port))
-                        .arg(ntohs(tcp->dest_port))
-                        .arg(ntohl(tcp->seq))
-                        .arg(ntohl(tcp->ack));
+                            .arg(ntohs(tcp->src_port))
+                            .arg(ntohs(tcp->dest_port))
+                            .arg(ntohl(tcp->seq))
+                            .arg(ntohl(tcp->ack));
                 } else if (ip->protocol == IPPROTO_UDP) {  // UDP协议
                     udp_header *udp = (udp_header *)transportStart;
                     info.protocol = "UDP";
                     info.info = QString("源端口: %1, 目的端口: %2, 长度: %3")
-                        .arg(ntohs(udp->src_port))
-                        .arg(ntohs(udp->dest_port))
-                        .arg(ntohs(udp->len));
+                            .arg(ntohs(udp->src_port))
+                            .arg(ntohs(udp->dest_port))
+                            .arg(ntohs(udp->len));
                     info.detail += QString("UDP层: 源端口=%1, 目的端口=%2, 长度=%3\n")
-                        .arg(ntohs(udp->src_port))
-                        .arg(ntohs(udp->dest_port))
-                        .arg(ntohs(udp->len));
+                            .arg(ntohs(udp->src_port))
+                            .arg(ntohs(udp->dest_port))
+                            .arg(ntohs(udp->len));
                 } else {
                     info.protocol = QString("IP（协议号：%1）").arg((int)ip->protocol);
                     info.info = QString("不支持的传输层协议: %1").arg((int)ip->protocol);

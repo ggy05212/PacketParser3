@@ -18,7 +18,6 @@ public:
 
 private slots:
     void onActionOpenFile();                  // 打开文件
-//    void onParseFinished();             // 解析完成
 
 private:
     Ui::MainWindow *ui;
